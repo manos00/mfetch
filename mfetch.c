@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/sysinfo.h>
+#include <time.h>
 #include <unistd.h>
 
 // NOTE: c strings (null-terminated)
@@ -146,6 +147,10 @@ int printtermcolors() {
 }
 
 int main(int argc, char *argv[]) {
+  struct timespec start, end;
+
+  clock_gettime(CLOCK_MONOTONIC, &start);
+
   struct sysinfo info;
   if (sysinfo(&info)) {
     perror("sysinfo");
@@ -178,5 +183,12 @@ int main(int argc, char *argv[]) {
   }
   printf("\n");
 
+  clock_gettime(CLOCK_MONOTONIC, &end);
+  // Calculate elapsed time in nanoseconds
+  long seconds = end.tv_sec - start.tv_sec;
+  long nanoseconds = end.tv_nsec - start.tv_nsec;
+  double elapsed = seconds + nanoseconds * 1e-9;
+
+  printf("Elapsed time: %.6f seconds (%.3f µs)\n", elapsed, elapsed * 1e6);
   return 0;
 }
