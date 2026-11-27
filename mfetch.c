@@ -11,9 +11,9 @@
 #include <unistd.h>
 
 // NOTE: c strings (null-terminated)
-char ascii[][22] = {"                    ", "     |-|  __        ",
-                    "     |=| [Ll]       ", "     \"^\" ====`o     ",
-                    "                    "};
+char ascii[][22] = {"                    ",   "                    ",
+                    "     |-|  __        ",   "     |=| [Ll]       ",
+                    "     \"^\" ====`o     ", "                    "};
 
 int printosname() {
   FILE *fp = fopen("/etc/os-release", "r");
@@ -59,13 +59,8 @@ int printhostname() {
   return 0;
 }
 
-int printuser() {
-  struct passwd *pw = getpwuid(getuid());
-  if (!pw) {
-    perror("getpwuid");
-    return 1;
-  }
-  printf("\x1b[34m%s\x1b[0m", pw->pw_name);
+int printuser(char *user) {
+  printf("\x1b[34m%s\x1b[0m", user);
   return 0;
 }
 
@@ -146,6 +141,11 @@ int printtermcolors() {
   return 0;
 }
 
+int printshell(char *shellpath) {
+  printf("\x1b[35m\x1b[0m   %s\n", shellpath);
+  return 0;
+}
+
 int main(int argc, char *argv[]) {
   struct timespec start, end;
 
@@ -156,9 +156,14 @@ int main(int argc, char *argv[]) {
     perror("sysinfo");
     return EXIT_FAILURE;
   }
+  struct passwd *pw = getpwuid(getuid());
+  if (!pw) {
+    perror("getpwuid");
+    return 1;
+  }
 
   printf("\n%s", ascii[0]);
-  if (printuser()) {
+  if (printuser(pw->pw_name)) {
     return EXIT_FAILURE;
   }
   printf("\x1b[31m@\x1b[0m");
@@ -178,6 +183,10 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
   printf("%s", ascii[4]);
+  if (printshell(pw->pw_shell)) {
+    return EXIT_FAILURE;
+  }
+  printf("%s", ascii[5]);
   if (printtermcolors()) {
     return EXIT_FAILURE;
   }
