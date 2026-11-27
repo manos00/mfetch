@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <linux/limits.h>
 #include <pwd.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -141,7 +142,20 @@ int printtermcolors() {
 }
 
 int printshell(char *shellpath) {
-  printf("\x1b[35m\x1b[0m   %s\n", shellpath);
+  char *tmp = strtok(shellpath, "/");
+  char *name = NULL;
+
+  while (tmp != NULL) {
+    name = tmp;
+    tmp = strtok(NULL, "/");
+  }
+
+  if (name == NULL) {
+    fprintf(stderr, "printshell: invalid shell path\n");
+    return 1;
+  }
+
+  printf("\x1b[35m\x1b[0m   %s\n", name);
   return 0;
 }
 
