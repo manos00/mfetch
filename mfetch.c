@@ -142,20 +142,15 @@ int printtermcolors() {
 }
 
 int printshell(char *shellpath) {
-  char *tmp = strtok(shellpath, "/");
-  char *name = NULL;
-
-  while (tmp != NULL) {
-    name = tmp;
-    tmp = strtok(NULL, "/");
-  }
-
-  if (name == NULL) {
-    fprintf(stderr, "printshell: invalid shell path\n");
+  char *name = strrchr(shellpath, '/');
+  // strlen check: true if path ends in '/'
+  if (name == NULL || strlen(name) == 1) {
+    fprintf(stderr, "printshell: shell path invalid\n");
     return 1;
   }
 
-  printf("\x1b[35m\x1b[0m   %s\n", name);
+  // move string start one character forward to exclude the '/'
+  printf("\x1b[35m\x1b[0m   %s\n", name + 1);
   return 0;
 }
 
